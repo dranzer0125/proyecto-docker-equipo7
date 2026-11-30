@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Catálogo de Productos</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; }
+    h1 { color: #1a4d8f; }
+    form { display: grid; gap: 8px; max-width: 420px; margin-bottom: 25px; }
+    input, button { padding: 8px; }
+    button { background: #1a4d8f; color: #fff; border: 0; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #eef3fa; }
+    .msg { background: #fff3cd; padding: 8px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Catálogo de Productos</h1>
+  {% with mensajes = get_flashed_messages() %}
+    {% for m in mensajes %}<div class="msg">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  <h2>Registrar producto</h2>
+  <form action="/agregar" method="post">
+    <input name="referencia" placeholder="Referencia" required maxlength="30">
+    <input name="nombre_comercial" placeholder="Nombre comercial" required maxlength="100">
+    <input name="descripcion" placeholder="Descripción breve" maxlength="255">
+    <input name="precio" type="number" step="0.01" min="0" placeholder="Precio unitario" required>
+    <button type="submit">Guardar</button>
+  </form>
+
+  <h2>Productos registrados</h2>
+  <table>
+    <tr><th>Referencia</th><th>Nombre comercial</th><th>Descripción</th><th>Precio (USD)</th></tr>
+    {% for p in productos %}
+    <tr>
+      <td>{{ p.referencia }}</td><td>{{ p.nombre_comercial }}</td>
+      <td>{{ p.descripcion }}</td><td>{{ "%.2f"|format(p.precio) }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No hay productos registrados.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
