@@ -1,18 +1,4 @@
-# Proyecto Final: Catálogo de Productos con Docker y Persistencia (Equipo 7)
 
-Aplicación web desarrollada en Python (Flask) conectada a MariaDB 11.4 mediante contenedores Docker y Docker Compose sobre Ubuntu Server 24.04 LTS.
-
-## Requisitos Previos
-* Docker Engine y Docker Compose Plugin instalados.
-
-## 1. Configuración Inicial
-Clona el repositorio y crea tu archivo de variables de entorno `.env` a partir de la plantilla:
-
-ls
-exit
-ext
-exit
-cat << 'EOF' > README.md
 # Proyecto Final: Catálogo de Productos con Docker y Persistencia (Equipo 7)
 
 Aplicación web desarrollada en Python (Flask) conectada a MariaDB 11.4 mediante contenedores Docker y Docker Compose sobre Ubuntu Server 24.04 LTS.
