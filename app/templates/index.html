@@ -2,45 +2,215 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Catálogo de Productos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel de la Cafetería</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 15px; }
-    h1 { color: #1a4d8f; }
-    form { display: grid; gap: 8px; max-width: 420px; margin-bottom: 25px; }
-    input, button { padding: 8px; }
-    button { background: #1a4d8f; color: #fff; border: 0; cursor: pointer; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-    th { background: #eef3fa; }
-    .msg { background: #fff3cd; padding: 8px; margin-bottom: 10px; }
+    :root {
+      --espresso: #2b1d16;
+      --espresso-2: #3a2a20;
+      --caramel: #c58b4e;
+      --caramel-dark: #a8713a;
+      --cream: #f6efe6;
+      --paper: #fffdf9;
+      --text: #33261e;
+      --muted: #8b7766;
+      --line: #e7dacb;
+      --ok-bg: #e8f2e2; --ok-text: #2f5d1f;
+      --err-bg: #fae8e3; --err-text: #8a2c17;
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--sans); background: var(--cream); color: var(--text); line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Barra superior */
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--espresso); color: #f3e6d6; }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; letter-spacing: .02em; }
+    .brand span { color: var(--caramel); }
+    .topbar nav { display: flex; gap: 26px; font-size: .85rem; text-transform: uppercase; letter-spacing: .14em; }
+    .topbar nav a { opacity: .8; transition: opacity .15s, color .15s; }
+    .topbar nav a:hover { opacity: 1; color: var(--caramel); }
+
+    /* Portada */
+    .hero {
+      background:
+        linear-gradient(rgba(43,29,22,.88), rgba(43,29,22,.88)),
+        repeating-linear-gradient(45deg, #4a3427 0 14px, #3f2d22 14px 28px);
+      color: #f6e9d9; text-align: center; padding: 84px 20px 92px;
+    }
+    .hero small { display: block; letter-spacing: .35em; text-transform: uppercase; color: var(--caramel); font-size: .8rem; margin-bottom: 14px; }
+    .hero h1 { margin: 0; font-family: var(--serif); font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.1; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .hero p { max-width: 520px; margin: 16px auto 28px; opacity: .8; }
+    .btn { display: inline-block; padding: 13px 34px; background: var(--caramel); color: #fff; border: 0; font: 600 .85rem var(--sans); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; transition: background .15s; }
+    .btn:hover { background: var(--caramel-dark); }
+
+    /* Estadísticas */
+    .stats { margin-top: -44px; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(43,29,22,.12); }
+    .stat { text-align: center; padding: 26px 12px; border-right: 1px solid var(--line); }
+    .stat:last-child { border-right: 0; }
+    .stat b { display: block; font-family: var(--serif); font-size: 2.1rem; color: var(--espresso); line-height: 1.1; }
+    .stat span { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+    /* Secciones */
+    section { padding: 64px 0 8px; }
+    .titulo { text-align: center; margin-bottom: 34px; }
+    .titulo h2 { margin: 0; font-family: var(--serif); font-size: 2rem; color: var(--espresso); }
+    .titulo p { margin: 6px 0 0; color: var(--muted); }
+    .sep { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 8px; color: var(--caramel); }
+    .sep::before, .sep::after { content: ""; width: 54px; height: 1px; background: var(--caramel); }
+
+    .msg { margin: 28px 0 0; padding: 12px 16px; background: var(--ok-bg); color: var(--ok-text); border-left: 4px solid currentColor; }
+    .msg.error { background: var(--err-bg); color: var(--err-text); }
+
+    /* Formulario */
+    .panel { background: var(--paper); border: 1px solid var(--line); padding: 30px; box-shadow: 0 6px 20px rgba(43,29,22,.07); }
+    form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .field { display: grid; gap: 6px; }
+    label { font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+    input { font: inherit; padding: 12px 14px; background: #fff; color: var(--text); border: 1px solid var(--line); }
+    input:focus { outline: 2px solid var(--caramel); outline-offset: 1px; border-color: transparent; }
+    form .btn { grid-column: 1 / -1; padding: 15px; }
+
+    /* Menú */
+    .toolbar { display: flex; justify-content: flex-end; margin-bottom: 18px; }
+    #buscar { width: 100%; max-width: 280px; }
+    .menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
+    .item { background: var(--paper); border: 1px solid var(--line); transition: transform .2s, box-shadow .2s; }
+    .item:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(43,29,22,.14); }
+    .item .foto { height: 120px; display: grid; place-items: center; font-size: 3rem; background: linear-gradient(135deg, #efe2d1, #e6d3bb); position: relative; }
+    .item .foto em { position: absolute; top: 10px; left: 10px; font-style: normal; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; background: var(--espresso); color: #f3e6d6; padding: 2px 8px; }
+    .item .cuerpo { padding: 18px 18px 20px; text-align: center; }
+    .item h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 1.2rem; color: var(--espresso); }
+    .item p { margin: 0 0 12px; color: var(--muted); font-size: .92rem; min-height: 3em; }
+    .item .precio { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; color: var(--caramel-dark); }
+    .vacio { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 30px 0; }
+
+    footer { margin-top: 72px; background: var(--espresso); color: #cdb9a3; text-align: center; padding: 34px 20px; font-size: .9rem; }
+    footer b { display: block; font-family: var(--serif); font-size: 1.3rem; color: #f3e6d6; margin-bottom: 4px; }
+
+    @media (max-width: 720px) {
+      .topbar nav { gap: 14px; font-size: .72rem; }
+      form { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .stat { border-right: 0; border-bottom: 1px solid var(--line); }
+      .stat:last-child { border-bottom: 0; }
+    }
   </style>
 </head>
 <body>
-  <h1>Catálogo de Productos</h1>
-  {% with mensajes = get_flashed_messages() %}
-    {% for m in mensajes %}<div class="msg">{{ m }}</div>{% endfor %}
-  {% endwith %}
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#inicio">Café <span>Equipo 7</span></a>
+      <nav>
+        <a href="#inicio">Inicio</a>
+        <a href="#registrar">Registrar</a>
+        <a href="#menu">Menú</a>
+      </nav>
+    </div>
+  </header>
 
-  <h2>Registrar producto</h2>
-  <form action="/agregar" method="post">
-    <input name="referencia" placeholder="Referencia" required maxlength="30">
-    <input name="nombre_comercial" placeholder="Nombre comercial" required maxlength="100">
-    <input name="descripcion" placeholder="Descripción breve" maxlength="255">
-    <input name="precio" type="number" step="0.01" min="0" placeholder="Precio unitario" required>
-    <button type="submit">Guardar</button>
-  </form>
+  <div class="hero" id="inicio">
+    <small>Panel de administración</small>
+    <h1>Nuestro menú<br>de especialidad</h1>
+    <p>Registra y consulta los productos de la cafetería: bebidas calientes, frías y postres.</p>
+    <a class="btn" href="#registrar">Agregar producto</a>
+  </div>
 
-  <h2>Productos registrados</h2>
-  <table>
-    <tr><th>Referencia</th><th>Nombre comercial</th><th>Descripción</th><th>Precio (USD)</th></tr>
-    {% for p in productos %}
-    <tr>
-      <td>{{ p.referencia }}</td><td>{{ p.nombre_comercial }}</td>
-      <td>{{ p.descripcion }}</td><td>{{ "%.2f"|format(p.precio) }}</td>
-    </tr>
-    {% else %}
-    <tr><td colspan="4">No hay productos registrados.</td></tr>
-    {% endfor %}
-  </table>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>{{ productos|length }}</b><span>Productos</span></div>
+      <div class="stat">
+        <b>{% if productos %}$ {{ "%.2f"|format((productos|sum(attribute='precio')) / (productos|length)) }}{% else %}—{% endif %}</b>
+        <span>Precio promedio</span>
+      </div>
+      <div class="stat">
+        <b>{% if productos %}$ {{ "%.2f"|format(productos|map(attribute='precio')|max) }}{% else %}—{% endif %}</b>
+        <span>Producto más caro</span>
+      </div>
+    </div>
+
+    {% with mensajes = get_flashed_messages() %}
+      {% for m in mensajes %}
+        <div class="msg {% if m.startswith('Error') %}error{% endif %}">{{ m }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section id="registrar">
+      <div class="titulo">
+        <h2>Registrar producto</h2>
+        <div class="sep">☕</div>
+        <p>Completa los datos para agregarlo al menú</p>
+      </div>
+      <div class="panel">
+        <form action="/agregar" method="post">
+          <div class="field">
+            <label for="referencia">Referencia</label>
+            <input id="referencia" name="referencia" placeholder="Ej. REF-011" required maxlength="30">
+          </div>
+          <div class="field">
+            <label for="nombre_comercial">Nombre comercial</label>
+            <input id="nombre_comercial" name="nombre_comercial" placeholder="Ej. Latte de caramelo" required maxlength="100">
+          </div>
+          <div class="field">
+            <label for="descripcion">Descripción breve</label>
+            <input id="descripcion" name="descripcion" placeholder="Opcional" maxlength="255">
+          </div>
+          <div class="field">
+            <label for="precio">Precio unitario (USD)</label>
+            <input id="precio" name="precio" type="number" step="0.01" min="0" placeholder="0.00" required>
+          </div>
+          <button class="btn" type="submit">Guardar en el menú</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="menu">
+      <div class="titulo">
+        <h2>Productos registrados</h2>
+        <div class="sep">☕</div>
+        <p>Todo lo que hay disponible en el menú</p>
+      </div>
+      <div class="toolbar">
+        <input id="buscar" type="search" placeholder="Buscar producto…" aria-label="Buscar producto">
+      </div>
+      <div class="menu" id="lista">
+        {% for p in productos %}
+        {% set n = p.nombre_comercial|lower %}
+        <article class="item">
+          <div class="foto">
+            <em>{{ p.referencia }}</em>
+            {% if 'frapp' in n %}🧋{% elif 'caf' in n or 'capuc' in n or 'latte' in n %}☕{% elif 'chocolate caliente' in n %}🍫{% elif 'helado' in n or 'split' in n or 'cream' in n %}🍨{% elif 'brownie' in n or 'cookie' in n %}🍪{% elif 'bud' in n or 'pastel' in n or 'torta' in n %}🍰{% else %}🍽️{% endif %}
+          </div>
+          <div class="cuerpo">
+            <h3>{{ p.nombre_comercial }}</h3>
+            <p>{{ p.descripcion or '' }}</p>
+            <div class="precio">$ {{ "%.2f"|format(p.precio) }}</div>
+          </div>
+        </article>
+        {% else %}
+        <p class="vacio">Aún no hay productos en el menú.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <b>Café Equipo 7</b>
+    Catálogo de productos · Flask + MariaDB sobre Docker
+  </footer>
+
+  <script>
+    document.getElementById("buscar").addEventListener("input", function () {
+      var q = this.value.toLowerCase();
+      document.querySelectorAll("#lista .item").forEach(function (el) {
+        el.style.display = el.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    });
+  </script>
 </body>
 </html>
